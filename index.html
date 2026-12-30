@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cahier: clase de francés hablada</title>
+<meta name="description" content="Profesor de francés por voz que entiende español y francés a la vez.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cahier">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#fdfdff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161a38" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23fdfdff'/%3E%3Cpath d='M0 12h32M0 22h32' stroke='%23bdb9ea'/%3E%3Cpath d='M8 0v32' stroke='%23d42a4c' stroke-width='2'/%3E%3Cpath d='M12 20c3-10 5-10 6-3s4 5 9-5' fill='none' stroke='%232236a0' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Playwrite+FR+Moderne:wght@300..400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fdfdff; --fine:#eeedfb; --rule:#cbc8ef; --margin:#e9728a;
+  --ink:#2236a0; --text:#20264d; --soft:#59608a; --red:#c21f42; --wash:#eef0fc; --on-ink:#fff;
+  --u:8px; --row:32px; --gutter:44px;
+  --hand:"Playwrite FR Moderne","Segoe Script","Bradley Hand",cursive;
+  --body:"Atkinson Hyperlegible",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#161a38; --fine:#1a1f42; --rule:#2b3163; --margin:#8f3a52;
+  --ink:#a9b6ff; --text:#e8eafc; --soft:#a7add4; --red:#ff8fa6; --wash:#222850; --on-ink:#161a38;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--text);font:400 17px/24px var(--body);overscroll-behavior-y:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+
+.app{display:flex;flex-direction:column;height:100dvh;max-width:760px;margin:0 auto;padding-top:env(safe-area-inset-top)}
+main{flex:1;min-height:0;position:relative}
+.view{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:24px 20px 40px}
+
+nav{display:flex;border-top:1px solid var(--rule);background:var(--paper);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-height:52px;border:0;background:none;color:var(--soft);border-top:3px solid transparent;margin-top:-1px}
+nav button[aria-current=page]{color:var(--ink);border-top-color:var(--ink);font-weight:700}
+
+/* La hoja Seyès: el papel rayado de los colegios franceses */
+.sheet{
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(90deg,transparent var(--gutter),var(--margin) var(--gutter),var(--margin) calc(var(--gutter) + 2px),transparent calc(var(--gutter) + 2px)),
+    linear-gradient(var(--rule) 1px,transparent 1px),
+    linear-gradient(90deg,var(--fine) 1px,transparent 1px),
+    linear-gradient(var(--fine) 1px,transparent 1px);
+  background-size:100% 100%,100% var(--row),var(--row) var(--row),100% var(--u);
+  background-position:0 0,0 -1px,calc(var(--gutter) + 1px) 0,0 -1px;
+}
+#v-clase{display:flex;flex-direction:column;height:100%}
+#log{flex:1;min-height:0;overflow-y:auto;background-attachment:local;padding:var(--row) 20px var(--row) calc(var(--gutter) + 16px);line-height:var(--row);overflow-wrap:anywhere}
+
+.cover h1{font:400 clamp(26px,7.5vw,38px)/64px var(--hand);color:var(--ink)}
+.cover p{max-width:46ch}
+.cover>*+*{margin-top:var(--row)}
+.modes{border:0;padding:0;margin:var(--row) 0 0;min-width:0}
+.modes legend{padding:0;font-weight:700}
+.modes label{display:flex;gap:12px;align-items:baseline;min-height:var(--row);cursor:pointer}
+.modes input{accent-color:var(--ink);width:18px;height:18px;flex:none;transform:translateY(3px)}
+.modes small{font-size:15px;color:var(--soft)}
+
+.turn{margin-bottom:var(--row);position:relative}
+.turn .who{font-weight:700;color:var(--soft);font-size:15px}
+.turn.prof .who,.turn.prof p{color:var(--ink)}
+.turn .tools{display:flex;gap:18px}
+.link{background:none;border:0;padding:0 2px;min-height:var(--row);color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.link:disabled{color:var(--soft);text-decoration:none;cursor:default}
+.note{margin:0 0 var(--row);position:relative;color:var(--red)}
+.note::before{content:"";position:absolute;left:-24px;top:4px;bottom:4px;width:5px;background:var(--red);border-radius:3px}
+.note s{opacity:.85}
+.note b{display:block}
+.note.frase{color:var(--ink)}
+.note.frase::before{background:var(--ink)}
+.sys{color:var(--soft);margin-bottom:var(--row)}
+
+.desk{border-top:2px solid var(--ink);background:var(--paper);padding:12px 20px 14px}
+#voz{display:block;width:100%;height:56px}
+.status{display:flex;justify-content:space-between;gap:12px;color:var(--soft);font-size:16px;min-height:24px}
+#estado{color:var(--text)}
+#reloj{font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;margin-top:12px}
+.btn{min-height:52px;padding:0 20px;border-radius:6px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700}
+.btn.main{background:var(--ink);color:var(--on-ink);flex:1}
+.btn.stop{border-color:var(--red);color:var(--red);flex:1}
+.btn[aria-pressed=true]{background:var(--wash)}
+.btn:active{transform:translateY(1px)}
+#escribir{display:flex;gap:10px;margin-top:10px}
+.field{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--soft);border-radius:6px;background:var(--paper);font-size:17px}
+#aviso{background:var(--wash);border-left:5px solid var(--red);padding:12px 14px;margin-bottom:12px;overflow-wrap:anywhere}
+
+.view h2{font:400 26px/48px var(--hand);color:var(--ink);margin-bottom:8px}
+.lead{color:var(--soft);max-width:60ch;margin-bottom:24px}
+.week{margin-top:32px}
+.week h3{font-size:19px;line-height:28px;padding-bottom:8px;border-bottom:2px solid var(--margin)}
+details{border-bottom:1px solid var(--rule)}
+summary{display:flex;gap:12px;align-items:center;min-height:56px;padding:8px 0;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary .tick{width:22px;height:22px;border:2px solid var(--soft);border-radius:4px;flex:none;display:grid;place-items:center;font-weight:700;line-height:1}
+summary .tick.ok{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+summary .now{margin-left:auto;color:var(--red);font-weight:700;font-size:15px;white-space:nowrap}
+.inside{padding:0 0 20px 34px}
+.inside .row{flex-wrap:wrap}
+.phrase{padding:12px 0;border-bottom:1px solid var(--rule)}
+.phrase .fr{font-weight:700;color:var(--ink);font-size:19px}
+.phrase .pr{color:var(--soft)}
+.phrase .tools{display:flex;gap:20px;flex-wrap:wrap}
+.phrase .tools .link{min-height:44px}
+.fix{padding:12px 0;border-bottom:1px solid var(--rule)}
+.fix s{color:var(--red)}
+.fix b{color:var(--ink);display:block}
+.stats{display:flex;gap:32px;flex-wrap:wrap;margin-bottom:24px}
+.stats b{display:block;font-size:26px;line-height:32px;color:var(--ink);font-variant-numeric:tabular-nums}
+.set{margin-bottom:26px;max-width:560px}
+.set>label:first-child{display:block;font-weight:700;margin-bottom:6px}
+.set p{color:var(--soft);font-size:16px;margin-top:6px}
+.check{display:flex;gap:12px;align-items:flex-start}
+.check input{width:22px;height:22px;accent-color:var(--ink);flex:none;margin:1px 0}
+.set ol{margin:0 0 14px;padding-left:22px}
+.set li{margin-bottom:6px}
+a{color:var(--ink)}
+@media (max-width:480px){:root{--gutter:30px}#log{padding-right:16px}}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <main>
+    <section id="v-clase">
+      <div id="log" class="sheet" aria-live="off"></div>
+      <div class="desk">
+        <div id="aviso" role="alert" hidden></div>
+        <canvas id="voz" aria-hidden="true"></canvas>
+        <div class="status"><span id="estado" role="status">Listo para empezar</span><span id="reloj"></span></div>
+        <form id="escribir" hidden>
+          <input class="field" id="texto" autocomplete="off" placeholder="Escribe aquí si no puedes hablar" aria-label="Mensaje escrito al profesor">
+          <button class="btn">Enviar</button>
+        </form>
+        <div class="row">
+          <button class="btn main" id="empezar">Empezar la clase</button>
+          <button class="btn stop" id="terminar" hidden>Terminar</button>
+          <button class="btn" id="mudo" aria-pressed="false" hidden>Silenciar</button>
+        </div>
+      </div>
+    </section>
+    <section id="v-ruta" class="view" hidden></section>
+    <section id="v-cuaderno" class="view" hidden></section>
+    <section id="v-ajustes" class="view" hidden></section>
+  </main>
+  <nav aria-label="Secciones">
+    <button data-v="clase" aria-current="page">Clase</button>
+    <button data-v="ruta">Ruta</button>
+    <button data-v="cuaderno">Cuaderno</button>
+    <button data-v="ajustes">Ajustes</button>
+  </nav>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   1. CONTENIDO: 8 semanas, 4 situaciones por semana.
+   Formato de cada frase: "francés|español|pronunciación aproximada"
+   ============================================================ */
+const RUTA = [
+ ["Primeros contactos",[
+  ["Saludar y despedirse","Saludar según la hora y la confianza, y despedirte.",["Bonjour, comment allez-vous ?|Buenos días, ¿cómo está usted?|bõzhur, comã talé vu","Salut, ça va ?|Hola, ¿qué tal?|salü, sa va","Bonne journée, à bientôt !|¡Buen día, hasta pronto!|bon zhurné, a biẽtó"]],
+  ["Presentarte","Decir tu nombre, de dónde eres y a qué te dedicas.",["Je m'appelle Juan.|Me llamo Juan.|zhe mapel Juan","Je suis colombien, je viens de Bogotá.|Soy colombiano, vengo de Bogotá.|zhe süi colõbiẽ, zhe viẽ de Bogotá","Je suis étudiant en informatique.|Soy estudiante de informática.|zhe süi etüdiã ã ẽformatic"]],
+  ["Cuando no entiendes","Pedir que repitan, que hablen despacio, y preguntar cómo se dice algo.",["Pardon, je n'ai pas compris.|Perdón, no entendí.|pardõ, zhe ne pa cõprí","Vous pouvez répéter plus lentement ?|¿Puede repetir más despacio?|vu puvé repeté plü lãtmã","Comment dit-on « tenedor » en français ?|¿Cómo se dice «tenedor» en francés?|comã ditõ tenedor ã frãsé"]],
+  ["Números, hora y fechas","Dar tu edad y tu teléfono, y decir la hora.",["Quelle heure est-il ?|¿Qué hora es?|kel ör etil","Il est huit heures et demie.|Son las ocho y media.|il e üit ör e dmí","Mon anniversaire est le dix mai.|Mi cumpleaños es el diez de mayo.|mõ naniverser e le di me"]]]],
+ ["Comer y comprar",[
+  ["En el café","Pedir algo con cortesía y pagar.",["Je voudrais un café, s'il vous plaît.|Quisiera un café, por favor.|zhe vudré ẽ café, sil vu ple","L'addition, s'il vous plaît.|La cuenta, por favor.|ladisiõ, sil vu ple","Ce sera tout, merci.|Eso es todo, gracias.|se será tu, mersí"]],
+  ["En el restaurante","Reservar, preguntar por el menú y decir qué no comes.",["Une table pour deux, s'il vous plaît.|Una mesa para dos, por favor.|ün tabl pur dö, sil vu ple","Qu'est-ce que vous me conseillez ?|¿Qué me recomienda?|kes ke vu me cõseyé","Je ne mange pas de viande.|No como carne.|zhe ne mãzh pa de viãd"]],
+  ["En el mercado","Preguntar precios y pedir cantidades.",["Combien ça coûte ?|¿Cuánto cuesta?|cõbiẽ sa cut","Je vais prendre un kilo de pommes.|Voy a llevar un kilo de manzanas.|zhe ve prãdr ẽ kiló de pom","C'est trop cher.|Es demasiado caro.|se tro sher"]],
+  ["Gustos","Hablar de lo que te gusta y lo que no.",["J'aime beaucoup le tennis.|Me gusta mucho el tenis.|zhem bocú le tenís","Je n'aime pas trop le froid.|No me gusta mucho el frío.|zhe nem pa tro le fruá","Et toi, qu'est-ce que tu aimes faire ?|Y a ti, ¿qué te gusta hacer?|e tuá, kes ke tü em fer"]]]],
+ ["Moverse por la ciudad",[
+  ["Pedir direcciones","Preguntar cómo llegar y entender la respuesta.",["Excusez-moi, où est la gare ?|Disculpe, ¿dónde está la estación?|ecscüsé muá, u e la gar","Allez tout droit, puis tournez à gauche.|Siga derecho y luego gire a la izquierda.|alé tu druá, püi turné a gosh","C'est loin d'ici ?|¿Está lejos de aquí?|se luẽ disí"]],
+  ["Metro, tren y bus","Comprar un tiquete y resolver un cambio de línea.",["Un aller-retour pour Lyon, s'il vous plaît.|Ida y vuelta a Lyon, por favor.|ẽn alé retur pur liõ, sil vu ple","À quelle heure part le train ?|¿A qué hora sale el tren?|a kel ör par le trẽ","Il faut changer à Châtelet.|Hay que cambiar en Châtelet.|il fo shãzhé a shatlé"]],
+  ["En el hotel","Registrarte y reportar un problema.",["J'ai une réservation au nom de Hernández.|Tengo una reserva a nombre de Hernández.|zhe ün reservasiõ o nõ de Hernández","Le chauffage ne marche pas.|La calefacción no funciona.|le shofazh ne marsh pa","Le petit-déjeuner est inclus ?|¿El desayuno está incluido?|le petí dezhöné e ẽclü"]],
+  ["Emergencias y farmacia","Explicar que te sientes mal y pedir ayuda.",["J'ai mal à la tête.|Me duele la cabeza.|zhe mal a la tet","J'ai besoin d'aide.|Necesito ayuda.|zhe besuẽ ded","Il y a une pharmacie près d'ici ?|¿Hay una farmacia cerca?|iliá ün farmasí pre disí"]]]],
+ ["Tu vida diaria",[
+  ["Tu rutina","Contar un día normal con verbos reflexivos.",["Je me lève à six heures.|Me levanto a las seis.|zhe me lev a sis ör","Je vais à l'université à vélo.|Voy a la universidad en bicicleta.|zhe ve a lüniversité a veló","Le soir, je me couche tard.|Por la noche me acuesto tarde.|le suar, zhe me cush tar"]],
+  ["Familia y amigos","Describir a las personas que te rodean.",["J'ai un frère et une sœur.|Tengo un hermano y una hermana.|zhe ẽ frer e ün sör","Il est plus grand que moi.|Es más alto que yo.|il e plü grã ke muá","On se connaît depuis longtemps.|Nos conocemos hace tiempo.|õ se coné depüi lõtã"]],
+  ["Tu casa y tu barrio","Decir dónde vives y qué hay cerca.",["J'habite dans le nord de la ville.|Vivo en el norte de la ciudad.|zhabit dã le nor de la vil","Il y a un parc à côté de chez moi.|Hay un parque al lado de mi casa.|iliá ẽ parc a coté de she muá","C'est un quartier tranquille.|Es un barrio tranquilo.|se tẽ cartié trãkil"]],
+  ["Hacer planes","Invitar, aceptar, rechazar y cuadrar una hora.",["Tu es libre samedi soir ?|¿Estás libre el sábado por la noche?|tü e libr samdí suar","Ça te dit d'aller au cinéma ?|¿Te provoca ir a cine?|sa te di dalé o sinemá","Désolé, je ne peux pas.|Lo siento, no puedo.|desolé, zhe ne pö pa"]]]],
+ ["Hablar del pasado",[
+  ["El fin de semana","Contar qué hiciste con avoir.",["J'ai joué au foot avec des amis.|Jugué fútbol con unos amigos.|zhe zhué o fut avec de samí","On a mangé une pizza.|Comimos una pizza.|õn a mãzhé ün pidsá","Qu'est-ce que tu as fait hier ?|¿Qué hiciste ayer?|kes ke tü a fe ier"]],
+  ["Viajes","Contar un viaje con être.",["Je suis allé à Carthagène.|Fui a Cartagena.|zhe süi alé a cartazhen","Je suis arrivé en retard.|Llegué tarde.|zhe süi arivé ã retar","On est restés trois jours.|Nos quedamos tres días.|õn e resté truá zhur"]],
+  ["Cuando era niño","Describir cómo eran las cosas antes.",["Quand j'étais petit, j'habitais ici.|Cuando era pequeño, vivía aquí.|cã zhete petí, zhabité isí","On jouait dans la rue.|Jugábamos en la calle.|õ zhue dã la rü","C'était génial.|Era genial.|seté zhenial"]],
+  ["Contar una anécdota","Unir los dos pasados y ordenar la historia.",["Je dormais quand le téléphone a sonné.|Dormía cuando sonó el teléfono.|zhe dormé cã le telefón a soné","D'abord, ensuite, à la fin…|Primero, después, al final…|dabor, ãsüit, a la fẽ","Tu ne vas pas me croire !|¡No me vas a creer!|tü ne va pa me cruar"]]]],
+ ["Futuro y trabajo",[
+  ["Planes y proyectos","Hablar de lo que vas a hacer.",["Je vais finir mes études l'année prochaine.|Voy a terminar mis estudios el próximo año.|zhe ve finir me setüd lané proshén","J'aimerais travailler à l'étranger.|Me gustaría trabajar en el exterior.|zhemré travayé a letrãzhé","On verra bien.|Ya veremos.|õ verá biẽ"]],
+  ["Hablar de tu carrera","Explicar qué estudias y qué construyes.",["Je développe des applications web.|Desarrollo aplicaciones web.|zhe devlop de saplicasiõ web","Je suis responsable d'une équipe de six personnes.|Lidero un equipo de seis personas.|zhe süi respõsabl dün ekip de si person","Mon projet consiste à créer un site.|Mi proyecto consiste en crear un sitio.|mõ prozhé cõsist a creé ẽ sit"]],
+  ["Entrevista de trabajo","Responder preguntas básicas de una entrevista.",["J'ai de l'expérience en Java.|Tengo experiencia en Java.|zhe de lecsperiãs ã zhava","Je m'adapte facilement.|Me adapto con facilidad.|zhe madapt fasilmã","Quels sont les horaires ?|¿Cuáles son los horarios?|kel sõ le sorer"]],
+  ["Por teléfono","Contestar, dejar un mensaje y agendar una cita.",["Allô, c'est de la part de qui ?|Aló, ¿de parte de quién?|aló, se de la par de ki","Je voudrais prendre rendez-vous.|Quisiera pedir una cita.|zhe vudré prãdr rãdevú","Ne quittez pas.|No cuelgue.|ne kité pa"]]]],
+ ["Opinar y resolver",[
+  ["Dar tu opinión","Opinar, estar de acuerdo y no estarlo.",["Je pense que c'est une bonne idée.|Pienso que es una buena idea.|zhe pãs ke se tün bon idé","Je ne suis pas d'accord.|No estoy de acuerdo.|zhe ne süi pa dacor","Ça dépend.|Depende.|sa depã"]],
+  ["Quejarte con educación","Reclamar por un producto o servicio.",["Il y a une erreur dans l'addition.|Hay un error en la cuenta.|iliá ün erör dã ladisiõ","Je voudrais être remboursé.|Quisiera que me reembolsen.|zhe vudré etr rãbursé","Ce n'est pas ce que j'ai commandé.|Esto no es lo que pedí.|se ne pa se ke zhe comãdé"]],
+  ["Consejos e hipótesis","Aconsejar y hablar de lo que harías.",["Tu devrais te reposer.|Deberías descansar.|tü devré te reposé","Si j'avais le temps, je voyagerais.|Si tuviera tiempo, viajaría.|si zhavé le tã, zhe vuayazhré","À ta place, je dirais oui.|En tu lugar, diría que sí.|a ta plas, zhe diré uí"]],
+  ["Sentimientos","Expresar cómo te sientes y reaccionar a otros.",["Je suis content pour toi.|Me alegro por ti.|zhe süi cõtã pur tuá","Ça m'énerve.|Me molesta.|sa menerv","Ne t'inquiète pas.|No te preocupes.|ne tẽkiet pa"]]]],
+ ["Francés de verdad",[
+  ["Lenguaje de la calle","Entender contracciones y palabras informales.",["J'sais pas.|No sé.|she pa","T'inquiète, c'est pas grave.|Tranqui, no pasa nada.|tẽkiet, se pa grav","Du coup, on fait quoi ?|Entonces, ¿qué hacemos?|dü cu, õ fe cuá"]],
+  ["Conversación con un desconocido","Iniciar, mantener y cerrar una charla.",["Vous êtes d'ici ?|¿Usted es de aquí?|vu set disí","Ah bon ? Racontez-moi !|¿De verdad? ¡Cuénteme!|a bõ, racõté muá","Bon, je dois y aller.|Bueno, me tengo que ir.|bõ, zhe duá ialé"]],
+  ["Debate","Defender una idea durante varios minutos.",["D'un côté… de l'autre…|Por un lado… por el otro…|dẽ coté, de lotr","Je vois ce que tu veux dire, mais…|Entiendo lo que dices, pero…|zhe vuá se ke tü vö dir, me","Tu as raison.|Tienes razón.|tü a resõ"]],
+  ["Conversación final","Quince minutos seguidos casi todo en francés.",["J'apprends le français depuis deux mois.|Aprendo francés hace dos meses.|zhaprã le frãsé depüi dö muá","J'ai fait beaucoup de progrès.|He progresado mucho.|zhe fe bocú de progré","On continue en français ?|¿Seguimos en francés?|õ cõtinü ã frãsé"]]]]
+];
+const LECCIONES = RUTA.flatMap(([semana, ls], w) => ls.map(([titulo, meta, fs], i) => ({
+  id: `${w + 1}-${i + 1}`, w: w + 1, semana, titulo, meta,
+  frases: fs.map(f => { const [fr, es, pr] = f.split("|"); return { fr, es, pr }; })
+})));
+const MODOS = {
+  leccion: ["Lección", ""],
+  charla: ["Charla libre", "hablas de lo que quieras"],
+  imitar: ["Imitar", "el profesor dice una frase y tú la repites"],
+  repaso: ["Repaso", "tus frases y errores anteriores"]
+};
+
+/* ============================================================
+   2. DATOS: todo se guarda en este navegador
+   ============================================================ */
+const LS = "cahier-v1", LSK = "cahier-key";
+const base = () => ({ frases: [], errores: [], hechas: {}, dias: {}, actual: "1-1", modo: "leccion",
+  cfg: { nombre: "Juan", nivel: "cero", voz: "Kore", pausa: 1200, interrumpir: true, modelo: "auto" } });
+let D = base();
+function limpiar(x) {           // valida datos leídos o importados
+  const b = base(), S = (v, n = 300) => typeof v === "string" ? v.slice(0, n) : "";
+  if (!x || typeof x !== "object") return b;
+  if (Array.isArray(x.frases)) b.frases = x.frases.filter(f => f && S(f.fr)).slice(-800).map(f => ({ fr: S(f.fr), es: S(f.es), pr: S(f.pr), caja: Math.min(5, Math.max(0, +f.caja || 0)), toca: S(f.toca, 10) || hoy() }));
+  if (Array.isArray(x.errores)) b.errores = x.errores.filter(e => e && S(e.mejor)).slice(-300).map(e => ({ dijiste: S(e.dijiste), mejor: S(e.mejor), porque: S(e.porque, 600), dia: S(e.dia, 10) }));
+  for (const l of LECCIONES) if (x.hechas && x.hechas[l.id]) b.hechas[l.id] = true;
+  if (x.dias) for (const [k, v] of Object.entries(x.dias)) if (/^\d{4}-\d\d-\d\d$/.test(k) && v > 0) b.dias[k] = +v;
+  if (LECCIONES.some(l => l.id === x.actual)) b.actual = x.actual;
+  if (Object.hasOwn(MODOS, x.modo)) b.modo = x.modo;
+  const c = x.cfg || {};
+  for (const k of ["nombre", "nivel", "voz", "modelo"]) if (S(c[k], 60)) b.cfg[k] = S(c[k], 60);
+  if ([700, 1200, 2000].includes(+c.pausa)) b.cfg.pausa = +c.pausa;
+  if (typeof c.interrumpir === "boolean") b.cfg.interrumpir = c.interrumpir;
+  return b;
+}
+function fecha(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+function hoy(mas = 0) { const d = new Date(); d.setDate(d.getDate() + mas); return fecha(d); }
+let memKey = "";
+try { D = limpiar(JSON.parse(localStorage.getItem(LS))); memKey = localStorage.getItem(LSK) || ""; } catch {}
+function guardar() { try { localStorage.setItem(LS, JSON.stringify(D)); } catch {} }
+function setKey(k) { memKey = k; try { k ? localStorage.setItem(LSK, k) : localStorage.removeItem(LSK); } catch {} }
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const CAJAS = [0, 1, 3, 7, 14, 30];
+function sumarFrase(f) {
+  const fr = String(f.fr || "").trim().slice(0, 300); if (!fr || !norm(fr)) return false;
+  if (D.frases.some(x => norm(x.fr) === norm(fr))) return false;
+  D.frases.push({ fr, es: String(f.es || "").slice(0, 300), pr: String(f.pr || "").slice(0, 300), caja: 1, toca: hoy(1) });
+  guardar(); return true;
+}
+const leccion = () => LECCIONES.find(l => l.id === D.actual);
+const pendientes = () => D.frases.filter(f => f.toca <= hoy());
+function racha() { let n = 0, i = D.dias[hoy()] ? 0 : -1; while (D.dias[hoy(i)]) { n++; i--; } return n; }
+
+/* ============================================================
+   3. EL PROFESOR
+   ============================================================ */
+function instrucciones() {
+  const l = leccion(), c = D.cfg;
+  const mezcla = c.nivel === "cero" ? Math.min(75, 20 + (l.w - 1) * 8) : c.nivel === "basico" ? Math.min(85, 40 + (l.w - 1) * 7) : 80;
+  const rep = pendientes().slice(0, 12).map(f => `- ${f.fr} (${f.es})`).join("\n");
+  const err = D.errores.slice(-8).map(e => `- dijo "${e.dijiste}", lo correcto: "${e.mejor}"`).join("\n");
+  const modo = {
+    leccion: `Lección de hoy: "${l.titulo}". Meta: ${l.meta}\nFrases clave:\n${l.frases.map(f => `- ${f.fr} = ${f.es}`).join("\n")}\nSigue este orden: explica en español la primera frase y cuándo se usa; dila despacio en francés; haz que la repita; corrige su pronunciación. Haz lo mismo con las demás. Después haz un juego de roles corto con esa situación. Cuando logre el juego de roles, usa leccion_lograda y felicítalo con algo concreto que hizo bien.`,
+    charla: `Hoy es charla libre. Pregúntale de qué quiere hablar y conversa con interés real. Mantén la conversación viva con preguntas.`,
+    imitar: `Hoy es sesión de imitación. Di una frase corta en francés a velocidad normal, luego despacio por sílabas, y espera a que la repita. Dile en español qué sonido concreto ajustar y cómo poner la boca o la lengua. Máximo tres intentos por frase; luego pasa a otra. Empieza con las de la lección: ${l.frases.map(f => f.fr).join(" / ")}. Trabaja sobre todo la u francesa, la r, las vocales nasales, eu/œu, y las letras finales mudas.`,
+    repaso: `Hoy es repaso. Pregunta una por una las frases pendientes: di la situación en español y pide la frase en francés. Tras cada una usa resultado_repaso. Mezcla los errores anteriores en mini diálogos.`
+  }[D.modo];
+  return `Eres un profesor de francés paciente, cálido y con humor. Das una clase particular por voz a ${c.nombre}, un colombiano que quiere conversar en francés en unos dos meses. Su nivel de partida: ${{ cero: "cero, no sabe nada", basico: "sabe lo básico", medio: "se defiende" }[c.nivel] || "cero"}.
+
+IDIOMAS
+- El alumno mezcla español y francés cuando quiere, incluso dentro de una misma frase. Es normal y nunca se le regaña. Entiéndelo todo sin pedirle que cambie de idioma ni que avise.
+- Si pregunta algo en español (qué significa, cómo se dice, por qué), respóndele en español, dale la palabra o frase en francés, haz que la use y retoma la conversación donde iba.
+- Si mete una palabra en español porque no la sabe, dile cómo se dice y pídele que repita la frase completa en francés. Ejemplo: "Je veux un tenedor" lleva a: "Tenedor se dice une fourchette. Dilo completo: je veux une fourchette".
+- Explica y corrige SIEMPRE en español latinoamericano. Conversa en francés. Hoy apunta a un ${mezcla}% de francés; sube o baja según cómo responda.
+- El francés, con acento de Francia, claro y algo más lento de lo normal. El español, con acento latinoamericano natural.
+
+CÓMO CORRIGES
+- Primero reacciona a lo que quiso decir, luego corrige. Un error importante a la vez.
+- Di qué dijo, cómo se dice y por qué, en una o dos frases. Pídele repetirlo una vez.
+- Corrige también la pronunciación por lo que oyes, con comparaciones para hispanohablantes. Si no lo oíste bien, dilo y pídele repetir; no inventes errores ni digas que estuvo bien si no lo estuvo.
+- Enseña cuándo se usa cada cosa: tu o vous, formal o informal, lo que la gente dice de verdad.
+
+RITMO
+- Es una conversación hablada: turnos cortos, de dos a cuatro frases, salvo que pida una explicación más larga.
+- Termina casi siempre con UNA pregunta o UNA cosa para repetir, y calla para escuchar.
+- Deja pensar. Si se queda corto, ayúdalo con el comienzo de la frase.
+- Él debe hablar más que tú. No leas listas ni símbolos en voz alta.
+
+HERRAMIENTAS (úsalas en silencio, sin mencionarlas)
+- anotar_correccion: cada vez que corrijas un error suyo.
+- guardar_frase: cuando enseñes una palabra o frase útil que no conocía.
+- resultado_repaso: cuando le preguntes una frase pendiente.
+- leccion_lograda: cuando cumpla la meta de la lección.
+
+SESIÓN DE HOY
+${modo}
+${rep ? `\nFrases pendientes de repaso (mete dos o tres de forma natural):\n${rep}` : ""}
+${err ? `\nErrores recientes que debes vigilar:\n${err}` : ""}`;
+}
+const str = d => ({ type: "STRING", description: d });
+const FUNCS = [
+  { name: "anotar_correccion", description: "Anota en pantalla una corrección que acabas de hacer.", parameters: { type: "OBJECT", properties: { dijiste: str("Lo que dijo el alumno"), mejor: str("La forma correcta en francés"), porque: str("Explicación breve en español") }, required: ["dijiste", "mejor", "porque"] } },
+  { name: "guardar_frase", description: "Guarda en el cuaderno una palabra o frase nueva.", parameters: { type: "OBJECT", properties: { fr: str("En francés"), es: str("Traducción al español"), pr: str("Pronunciación aproximada para un hispanohablante") }, required: ["fr", "es", "pr"] } },
+  { name: "resultado_repaso", description: "Registra si recordó una frase pendiente.", parameters: { type: "OBJECT", properties: { fr: str("La frase en francés, igual que en la lista"), bien: { type: "BOOLEAN" } }, required: ["fr", "bien"] } },
+  { name: "leccion_lograda", description: "Marca la lección como lograda.", parameters: { type: "OBJECT", properties: { logro: str("Qué logró, en español") }, required: ["logro"] } }
+];
+function ejecutar(n, a = {}) {
+  a = a || {};
+  if (n === "anotar_correccion" && a.mejor) {
+    const e = { dijiste: String(a.dijiste || "").slice(0, 300), mejor: String(a.mejor).slice(0, 300), porque: String(a.porque || "").slice(0, 600), dia: hoy() };
+    D.errores.push(e); D.errores = D.errores.slice(-300); guardar();
+    nota("note", h("s", {}, e.dijiste), h("b", {}, e.mejor), h("span", {}, e.porque));
+  } else if (n === "guardar_frase") {
+    if (sumarFrase(a)) nota("note frase", h("b", {}, String(a.fr)), h("span", {}, `${a.es || ""} [${a.pr || ""}]`));
+  } else if (n === "resultado_repaso") {
+    const f = D.frases.find(x => norm(x.fr) === norm(String(a.fr || "")));
+    if (f) { f.caja = a.bien === true ? Math.min(5, f.caja + 1) : 1; f.toca = hoy(CAJAS[f.caja]); guardar(); }
+  } else if (n === "leccion_lograda" && D.modo === "leccion" && !D.hechas[leccionClase]) {
+    D.hechas[leccionClase] = true; avanzar(); guardar();
+    nota("note frase", h("b", {}, "Lección lograda"), h("span", {}, String(a.logro || "")));
+  }
+}
+function avanzar() { const s = LECCIONES.find(l => !D.hechas[l.id]); if (s) D.actual = s.id; }
+
+/* ============================================================
+   4. AUDIO: micrófono continuo de entrada, voz del profesor de salida
+   ============================================================ */
+let ctx, stream, micSrc, worklet, anaMic, anaProf, salida, resto = new Float32Array(0), pos = 0;
+let fuentes = new Set(), cola = 0, mudo = false, escuchando = false;
+const WORKLET = `registerProcessor("mic",class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}
+process(i){const c=i[0][0];if(c)for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===2048){this.port.postMessage(this.b.slice());this.n=0}}return true}})`;
+async function abrirAudio() {
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const despierta = ctx.resume();                 // dentro del toque: iOS lo exige
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+  await despierta;
+  const url = URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" }));
+  await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+  micSrc = ctx.createMediaStreamSource(stream);
+  worklet = new AudioWorkletNode(ctx, "mic");
+  anaMic = ctx.createAnalyser(); anaProf = ctx.createAnalyser(); anaMic.fftSize = anaProf.fftSize = 512;
+  salida = ctx.createGain(); salida.connect(anaProf); anaProf.connect(ctx.destination);
+  const cero = ctx.createGain(); cero.gain.value = 0;
+  micSrc.connect(anaMic); micSrc.connect(worklet); worklet.connect(cero); cero.connect(ctx.destination);
+  worklet.port.onmessage = e => enviarMic(e.data);
+}
+function cerrarAudio() {
+  callar(); stream?.getTracks().forEach(t => t.stop());
+  if (worklet) worklet.port.onmessage = null;
+  ctx?.close().catch(() => {}); ctx = stream = worklet = micSrc = anaMic = anaProf = null; resto = new Float32Array(0); pos = 0;
+}
+function a16k(x) {                                 // promedia y baja a 16 kHz sin cortes entre bloques
+  const r = ctx.sampleRate / 16000, j = new Float32Array(resto.length + x.length); j.set(resto); j.set(x, resto.length);
+  const out = []; 
+  while (pos + r <= j.length) {
+    const a = Math.floor(pos), b = Math.max(a + 1, Math.floor(pos + r)); let s = 0;
+    for (let i = a; i < b; i++) s += j[i];
+    out.push(s / (b - a)); pos += r;
+  }
+  const u = Math.floor(pos); resto = j.slice(u); pos -= u;
+  const p = new Int16Array(out.length);
+  for (let i = 0; i < p.length; i++) { const v = Math.max(-1, Math.min(1, out[i])); p[i] = v < 0 ? v * 32768 : v * 32767; }
+  return p;
+}
+function b64(u8) { let s = ""; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode(...u8.subarray(i, i + 8192)); return btoa(s); }
+function enviarMic(x) {
+  if (!listo || mudo || escuchando || (!D.cfg.interrumpir && fuentes.size)) return;
+  const p = a16k(x); mandar({ realtimeInput: { audio: { data: b64(new Uint8Array(p.buffer)), mimeType: "audio/pcm;rate=16000" } } });
+}
+function sonar(data, mime) {
+  const bin = atob(data), n = bin.length >> 1, pcm = new Int16Array(n), rate = +(/rate=(\d+)/.exec(mime || "")?.[1] || 24000);
+  for (let i = 0; i < n; i++) pcm[i] = (bin.charCodeAt(i * 2) | bin.charCodeAt(i * 2 + 1) << 8) << 16 >> 16;
+  turnoProf().audio.push(pcm); turnoProf().rate = rate;
+  if (!ctx || !n) return;
+  const b = ctx.createBuffer(1, n, rate), c = b.getChannelData(0); for (let i = 0; i < n; i++) c[i] = pcm[i] / 32768;
+  const s = ctx.createBufferSource(); s.buffer = b; s.connect(salida);
+  cola = Math.max(cola, ctx.currentTime + 0.06); s.start(cola); cola += b.duration;
+  fuentes.add(s); s.onended = () => { fuentes.delete(s); pintarEstado(); }; pintarEstado();
+}
+function callar() { for (const s of fuentes) { s.onended = null; try { s.stop(); } catch {} } fuentes.clear(); cola = 0; }
+
+/* Volver a oír un turno, normal o lento sin cambiar el tono */
+let repro;
+function pausarMic(si) { escuchando = si; if (si && listo) mandar({ realtimeInput: { audioStreamEnd: true } }); pintarEstado(); }
+function finRepro() { if (!repro) return; const r = repro; repro = null; r.pause(); URL.revokeObjectURL(r.src); pausarMic(false); }
+function repetir(t, vel) {
+  finRepro(); speechSynthesis?.cancel?.(); callar();
+  const n = t.audio.reduce((a, x) => a + x.length, 0), b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+  const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, t.rate, true); v.setUint32(28, t.rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+  let o = 44; for (const x of t.audio) for (const s of x) { v.setInt16(o, s, true); o += 2; }
+  const a = repro = new Audio(URL.createObjectURL(new Blob([b], { type: "audio/wav" })));
+  a.preservesPitch = true; a.playbackRate = vel; pausarMic(true);
+  a.onended = a.onerror = () => { if (repro === a) finRepro(); };
+  a.play().catch(() => { if (repro === a) finRepro(); });
+}
+/* Frases del cuaderno: voz francesa del propio dispositivo */
+function decir(txt, vel) {
+  if (!("speechSynthesis" in window)) return aviso("Este navegador no tiene voz propia. Prueba con Chrome o Safari.");
+  finRepro(); speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt), vs = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang));
+  u.lang = "fr-FR"; u.rate = vel; const v = vs.find(v => /fr.FR/i.test(v.lang) && /google|natural|premium|enhanced|améliorée|thomas|audrey|amélie/i.test(v.name)) || vs.find(v => /fr.FR/i.test(v.lang)) || vs[0]; if (v) u.voice = v;
+  pausarMic(true); u.onend = u.onerror = () => { if (!speechSynthesis.speaking) pausarMic(false); };
+  speechSynthesis.speak(u);
+}
+
+/* ============================================================
+   5. CONEXIÓN: Gemini Live por WebSocket, con reconexión y modelos de respaldo
+   ============================================================ */
+const MODELOS = ["gemini-live-1", "gemini-4-live", "gemini-3.8-live"];
+const URLWS = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=";
+let ws, listo = false, activa = false, handle = null, planes = [], plan = 0, fallos = 0, saludo = false, t0 = 0, seg = 0, reloj, lock, leccionClase, intento = 0, timerRe;
+function mandar(o) { if (ws?.readyState === 1) ws.send(JSON.stringify(o)); }
+function setup() {
+  const { modelo, completo } = planes[plan];
+  let sys = instrucciones();
+  if (saludo && !handle) sys += `\n\nLA CLASE YA EMPEZÓ y se cortó la conexión. No saludes de nuevo; continúa. Lo último que se dijo:\n` + turnos.slice(-10).map(t => `${t.quien === "prof" ? "Profesor" : "Alumno"}: ${t.texto}`).join("\n").slice(-3000);
+  const s = {
+    model: "models/" + modelo,
+    generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: D.cfg.voz } } } },
+    systemInstruction: { parts: [{ text: sys }] },
+    inputAudioTranscription: {}, outputAudioTranscription: {},
+    sessionResumption: handle ? { handle } : {},
+    contextWindowCompression: { slidingWindow: {} },
+    realtimeInputConfig: {
+      automaticActivityDetection: { endOfSpeechSensitivity: "END_SENSITIVITY_LOW", prefixPaddingMs: 200, silenceDurationMs: D.cfg.pausa },
+      activityHandling: D.cfg.interrumpir ? "START_OF_ACTIVITY_INTERRUPTS" : "NO_INTERRUPTION"
+    }
+  };
+  if (completo) s.tools = [{ functionDeclarations: FUNCS.map(f => ({ ...f, behavior: "NON_BLOCKING" })) }];
+  return { setup: s };
+}
+function conectar() {
+  const id = ++intento; listo = false; pintarEstado();
+  let abierto = false, inicio = 0;
+  const s = ws = new WebSocket(URLWS + encodeURIComponent(memKey)); s.binaryType = "arraybuffer";
+  const limite = setTimeout(() => { if (id === intento && !abierto) s.close(); }, 15000);
+  s.onopen = () => s.send(JSON.stringify(setup()));
+  s.onmessage = e => {
+    if (id !== intento) return;
+    let m; try { m = JSON.parse(typeof e.data === "string" ? e.data : new TextDecoder().decode(e.data)); } catch { return; }
+    if (m.setupComplete) { abierto = true; clearTimeout(limite); inicio = Date.now(); listo = true; if (!t0) t0 = Date.now();
+      if (!saludo) { saludo = true; mandar({ realtimeInput: { text: "Empieza la clase: saluda en francés, tradúcelo al español y arranca con la sesión de hoy." } }); } pintarEstado(); }
+    recibir(m);
+  };
+  s.onclose = e => { clearTimeout(limite); if (id !== intento || !activa) return; listo = false; if (inicio && Date.now() - inicio > 20000) fallos = 0; caida(e.reason || "", e.code, abierto); };
+}
+function caida(r, code, abierto) {
+  if (/api.?key|unauthenticated|permission.?denied|credential/i.test(r)) return terminar(`Google rechazó la clave. Revísala en Ajustes. Detalle: ${r}`);
+  if (abierto && !/quota|exhausted|exceeded|billing/i.test(r)) {       // corte normal de la sesión (cada ~10 min): se retoma
+    fallos++; if (fallos === 3 && plan < planes.length - 1) { plan++; handle = null; }
+    return reintentar();
+  }
+  if (handle) { handle = null; return reintentar(); }
+  if (/quota|exhausted|exceeded|rate.?limit|billing|not found|not supported/i.test(r)) {
+    const m = planes[plan].modelo; while (plan < planes.length && planes[plan].modelo === m) plan++;
+  } else if (code === 1007 || code === 1008 || r) plan++;
+  else if (++fallos >= 3) return terminar("No se pudo conectar. Revisa tu internet y vuelve a intentarlo.");
+  if (plan >= planes.length) return terminar(/quota|exhausted|exceeded|billing/i.test(r) ? "Se acabó el cupo gratis de hoy en Google. Se renueva cada día. Mientras tanto puedes practicar las frases del Cuaderno." : `Google no aceptó la conexión. Detalle: ${r || "código " + code}`);
+  reintentar();
+}
+function reintentar() { callar(); if (fallos > 4) return terminar("La conexión se cae una y otra vez. Revisa tu internet y vuelve a intentarlo."); clearTimeout(timerRe); timerRe = setTimeout(() => activa && conectar(), 300 * (fallos + 1)); pintarEstado(); }
+function recibir(m) {
+  const c = m.serverContent;
+  if (c) {
+    if (c.interrupted) { callar(); cerrarTurno("prof"); cerrarTurno("yo"); }
+    if (c.inputTranscription?.text) agregar("yo", c.inputTranscription.text);
+    for (const p of c.modelTurn?.parts || []) if (p.inlineData?.data) sonar(p.inlineData.data, p.inlineData.mimeType);
+    if (c.outputTranscription?.text) agregar("prof", c.outputTranscription.text);
+    if (c.turnComplete) { cerrarTurno("prof"); cerrarTurno("yo"); }
+  }
+  if (m.toolCall) {
+    const r = (m.toolCall.functionCalls || []).map(f => { ejecutar(f.name, f.args); return { id: f.id, name: f.name, response: { result: "ok", scheduling: "SILENT" } }; });
+    mandar({ toolResponse: { functionResponses: r } });
+  }
+  if (m.sessionResumptionUpdate?.resumable && m.sessionResumptionUpdate.newHandle) handle = m.sessionResumptionUpdate.newHandle;
+  if (m.goAway) { const s = ws, id = intento; const esperar = () => { if (id !== intento || !activa) return; if (fuentes.size) return setTimeout(esperar, 200); s.close(); }; setTimeout(esperar, 500); }
+}
+
+/* ============================================================
+   6. CLASE
+   ============================================================ */
+async function empezar() {
+  if (activa) return;
+  ocultarAviso(); finRepro(); if ("speechSynthesis" in window) speechSynthesis.cancel(); escuchando = false;
+  if (!memKey) { ver("ajustes"); setTimeout(() => $("clave")?.focus(), 50); return; }
+  if (!navigator.mediaDevices?.getUserMedia) return aviso("El micrófono solo funciona en una página https. Publica la app o ábrela desde localhost.");
+  activa = true; mudo = false; handle = null; plan = 0; fallos = 0; saludo = false; t0 = 0; seg = 0; turnos = []; abiertos = {}; leccionClase = D.actual;
+  const ms = MODELOS.includes(D.cfg.modelo) ? [D.cfg.modelo] : MODELOS;
+  planes = ms.flatMap(modelo => [{ modelo, completo: true }, { modelo, completo: false }]);
+  $("log").replaceChildren(); controles(); pintarEstado();
+  try { await abrirAudio(); }
+  catch (e) { return terminar(e.name === "NotAllowedError" ? "El navegador no dio permiso de micrófono. Actívalo en los permisos de esta página y vuelve a empezar." : e.name === "NotFoundError" ? "No encontré un micrófono conectado." : `No se pudo abrir el audio: ${e.message}`); }
+  if (!activa) return cerrarAudio();
+  despierto(); conectar(); dibujar();
+  reloj = setInterval(() => { if (!listo) return; seg++; D.dias[hoy()] = (D.dias[hoy()] || 0) + 1; if (seg % 10 === 0) guardar(); $("reloj").textContent = `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, "0")}`; }, 1000);
+}
+function terminar(msg) {
+  if (!activa) return;
+  activa = listo = false; intento++; clearInterval(reloj); clearTimeout(timerRe); try { ws?.close(); } catch {} ws = null;
+  finRepro(); cerrarTurno("prof"); cerrarTurno("yo"); cerrarAudio(); lock?.release?.().catch(() => {}); lock = null; guardar(); controles(); pintarEstado();
+  if (typeof msg === "string") aviso(msg);
+  if (!turnos.length) portada();
+  else nota("sys", h("span", {}, `Fin de la clase: ${Math.max(1, Math.round(seg / 60))} min. `), h("button", { class: "link", onclick: portada }, "Volver al inicio"));
+}
+async function despierto() { try { lock = await navigator.wakeLock?.request("screen"); } catch {} }
+document.addEventListener("visibilitychange", () => { if (activa && !document.hidden) { despierto(); ctx?.resume(); } });
+function controles() {
+  $("empezar").hidden = activa; $("terminar").hidden = $("mudo").hidden = $("escribir").hidden = !activa;
+  $("mudo").setAttribute("aria-pressed", mudo); $("mudo").textContent = mudo ? "Activar micrófono" : "Silenciar"; if (!activa) $("reloj").textContent = "";
+}
+function pintarEstado() {
+  $("estado").textContent = !activa ? "Listo para empezar" : !listo ? (saludo ? "Reconectando…" : "Conectando…") : escuchando ? "Reproduciendo, micrófono en pausa" : fuentes.size ? "Habla el profesor" : mudo ? "Micrófono silenciado" : "Te escucho, en español o en francés";
+}
+function aviso(t) { $("aviso").textContent = t; $("aviso").hidden = false; ver("clase"); }
+function ocultarAviso() { $("aviso").hidden = true; }
+
+/* Transcripción */
+let turnos = [], abiertos = {};
+function abrirTurno(quien) {
+  if (abiertos[quien]) return abiertos[quien];
+  const t = { quien, texto: "", audio: [], rate: 24000, p: h("p") };
+  t.el = h("div", { class: "turn " + quien }, h("div", { class: "who" }, quien === "prof" ? "Profesor" : "Tú"), t.p);
+  // si el profesor ya empezó a contestar, tu frase va antes de la suya
+  if (quien === "yo" && abiertos.prof?.el) $("log").insertBefore(t.el, abiertos.prof.el); else $("log").append(t.el);
+  turnos.push(t); return abiertos[quien] = t;
+}
+const turnoProf = () => abrirTurno("prof");
+function agregar(q, txt) { const t = abrirTurno(q); t.texto += txt; t.p.textContent = t.texto.trim(); bajar(); }
+function cerrarTurno(q) {
+  const t = abiertos[q]; if (!t) return; delete abiertos[q];
+  if (!t.texto.trim() && !t.audio.length) { t.el.remove(); return; }
+  if (q === "prof" && t.audio.length) t.el.append(h("div", { class: "tools" }, h("button", { class: "link", onclick: () => repetir(t, 1) }, "Oír otra vez"), h("button", { class: "link", onclick: () => repetir(t, .7) }, "Más lento")));
+  const con = turnos.filter(x => x.audio.length); if (con.length > 40) { const v = con[0]; v.audio = []; v.el.querySelector(".tools")?.remove(); }  // no llenar la memoria
+  bajar();
+}
+function nota(cls, ...k) { $("log").append(h("div", { class: cls }, ...k)); bajar(); }
+function bajar() { const l = $("log"); if (l.scrollHeight - l.scrollTop - l.clientHeight < 260) l.scrollTop = l.scrollHeight; }
+
+/* La voz escrita como un trazo de tinta sobre el renglón */
+let trazo = [];
+function nivel(a) { if (!a) return 0; const b = new Uint8Array(a.fftSize); a.getByteTimeDomainData(b); let s = 0; for (const x of b) s += (x - 128) ** 2; return Math.min(1, Math.sqrt(s / b.length) / 28); }
+function dibujar() {
+  const c = $("voz"), g = c.getContext("2d"), css = getComputedStyle(document.documentElement), r = devicePixelRatio || 1;
+  const W = c.clientWidth, H = c.clientHeight; if (c.width !== Math.round(W * r)) { c.width = W * r; c.height = H * r; }
+  g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H);
+  g.strokeStyle = css.getPropertyValue("--rule"); g.lineWidth = 1; for (const y of [12.5, 28.5, 44.5]) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  if (activa) {
+    const p = fuentes.size > 0, n = p ? nivel(anaProf) : (mudo || escuchando) ? 0 : nivel(anaMic); trazo.push([n, p]);
+  }
+  const paso = 3, max = Math.ceil(W / paso); if (trazo.length > max) trazo = trazo.slice(-max);
+  const tinta = css.getPropertyValue("--ink"), mio = css.getPropertyValue("--soft"); g.lineWidth = 2.5; g.lineCap = g.lineJoin = "round";
+  const y = i => 28.5 + Math.sin(i * 1.1) * trazo[i][0] * 24;
+  for (let i = 1; i < trazo.length; i++) { g.strokeStyle = trazo[i][1] ? tinta : mio; g.beginPath(); g.moveTo((i - 1) * paso, y(i - 1)); g.lineTo(i * paso, y(i)); g.stroke(); }
+  if (activa) setTimeout(() => requestAnimationFrame(dibujar), matchMedia("(prefers-reduced-motion:reduce)").matches ? 250 : 30);
+}
+
+/* ============================================================
+   7. PANTALLAS
+   ============================================================ */
+function $(id) { return document.getElementById(id); }
+function h(t, a = {}, ...k) {
+  const e = document.createElement(t);
+  for (const [n, v] of Object.entries(a)) { if (n.startsWith("on")) e.addEventListener(n.slice(2), v); else if (v === true) e.setAttribute(n, ""); else if (v !== false && v != null) e.setAttribute(n, v); }
+  e.append(...k.filter(x => x != null && x !== false)); return e;
+}
+function ver(v) {
+  for (const b of document.querySelectorAll("nav button")) { const si = b.dataset.v === v; $("v-" + b.dataset.v).hidden = !si; si ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); }
+  if (v === "clase") { if (!activa && !turnos.length) portada(); dibujarUna(); } if (v === "ruta") verRuta(); if (v === "cuaderno") verCuaderno(); if (v === "ajustes") verAjustes();
+}
+function dibujarUna() { if (!activa) dibujar(); }
+function portada() {
+  turnos = []; trazo = []; const l = leccion(), n = pendientes().length;
+  $("log").replaceChildren(h("div", { class: "cover" },
+    h("h1", {}, `Bonjour ${D.cfg.nombre}`),
+    h("p", {}, "Habla normal. Si no sabes una palabra, dila en español y sigue: el profesor te entiende, te la enseña y continúan. No hay que tocar nada."),
+    h("fieldset", { class: "modes" }, h("legend", {}, "¿Qué hacemos hoy?"),
+      ...Object.entries(MODOS).map(([k, [t, d]]) => h("label", {}, h("input", { type: "radio", name: "modo", value: k, checked: D.modo === k, onchange: () => { D.modo = k; guardar(); } }),
+        h("span", {}, t + " ", h("small", {}, k === "leccion" ? `semana ${l.w}: ${l.titulo.toLowerCase()}` : k === "repaso" && n ? `${n} ${n === 1 ? "frase pendiente" : "frases pendientes"}` : d))))),
+    !memKey && h("p", {}, "Antes de la primera clase necesitas una clave gratis de Google. ", h("button", { class: "link", onclick: () => ver("ajustes") }, "Configurar la clave"))));
+  $("log").scrollTop = 0; dibujarUna();
+}
+function filaFrase(f, extra) {
+  return h("div", { class: "phrase" }, h("div", { class: "fr", lang: "fr" }, f.fr), h("div", {}, f.es), f.pr && h("div", { class: "pr" }, `[${f.pr}]`),
+    h("div", { class: "tools" }, h("button", { class: "link", onclick: () => decir(f.fr, .95) }, "Escuchar"), h("button", { class: "link", onclick: () => decir(f.fr, .55) }, "Más lento"), extra));
+}
+function verRuta() {
+  const v = $("v-ruta"), n = Object.keys(D.hechas).length;
+  v.replaceChildren(h("h2", {}, "Tu ruta"), h("p", { class: "lead" }, `Ocho semanas, cuatro situaciones por semana. Llevas ${n} de ${LECCIONES.length}. Escucha e imita las frases y luego practícalas con el profesor.`),
+    ...RUTA.map(([t], w) => h("div", { class: "week" }, h("h3", {}, `Semana ${w + 1}: ${t}`), ...LECCIONES.filter(l => l.w === w + 1).map(l => {
+      const ok = !!D.hechas[l.id];
+      return h("details", { open: l.id === D.actual }, h("summary", {}, h("span", { class: "tick" + (ok ? " ok" : ""), "aria-hidden": "true" }, ok ? "✓" : ""), h("span", {}, l.titulo), l.id === D.actual && h("span", { class: "now" }, "Vas aquí")),
+        h("div", { class: "inside" }, h("p", {}, l.meta), ...l.frases.map(f => filaFrase(f)),
+          h("div", { class: "row" }, h("button", { class: "btn", disabled: activa, onclick: () => { D.actual = l.id; D.modo = "leccion"; guardar(); turnos = []; ver("clase"); empezar(); } }, activa ? "Termina la clase actual primero" : "Practicar con el profesor"),
+            h("button", { class: "link", onclick: () => { ok ? delete D.hechas[l.id] : D.hechas[l.id] = true; if (!ok && l.id === D.actual) avanzar(); guardar(); const y = v.scrollTop; verRuta(); v.scrollTop = y; } }, ok ? "Desmarcar" : "Marcar como lograda"))));
+    }))));
+}
+function verCuaderno() {
+  const min = Math.round(Object.values(D.dias).reduce((a, b) => a + b, 0) / 60), v = $("v-cuaderno");
+  v.replaceChildren(h("h2", {}, "Tu cuaderno"),
+    h("div", { class: "stats" }, h("div", {}, h("b", {}, String(min)), "minutos hablados"), h("div", {}, h("b", {}, String(racha())), "días seguidos"), h("div", {}, h("b", {}, String(D.frases.length)), "frases guardadas")),
+    h("p", { class: "lead" }, "En la pronunciación: zh suena como la y argentina; ü es una i con los labios en u; ö es una e con los labios en o; ã, õ, ẽ salen por la nariz."),
+    h("h3", {}, "Frases"), ...(D.frases.length ? [...D.frases].reverse().map(f => filaFrase(f, h("button", { class: "link", onclick: () => { D.frases = D.frases.filter(x => x !== f); guardar(); const y = v.scrollTop; verCuaderno(); v.scrollTop = y; } }, "Quitar"))) : [h("p", { class: "lead" }, "El profesor guarda aquí lo que te vaya enseñando.")]),
+    h("div", { class: "week" }, h("h3", {}, "Correcciones"), ...(D.errores.length ? [...D.errores].reverse().slice(0, 60).map(e => h("div", { class: "fix" }, h("s", {}, e.dijiste), h("b", { lang: "fr" }, e.mejor), h("span", {}, e.porque))) : [h("p", { class: "lead", style: "margin-top:12px" }, "Tus errores aparecerán aquí con la explicación.")])));
+}
+function verAjustes() {
+  const c = D.cfg, sel = (id, k, ops, num) => h("select", { class: "field", id, onchange: e => { c[k] = num ? +e.target.value : e.target.value; guardar(); } }, ...ops.map(([v, t]) => h("option", { value: v, selected: String(c[k]) === String(v) }, t)));
+  const bloque = (id, t, campo, ayuda) => h("div", { class: "set" }, h("label", { for: id }, t), campo, ayuda && h("p", {}, ayuda));
+  const res = h("p", { role: "status" }, memKey ? "Hay una clave guardada en este navegador." : "");
+  const inp = h("input", { class: "field", id: "clave", type: "password", autocomplete: "off", spellcheck: "false", placeholder: memKey ? "Pega otra para reemplazarla" : "Pega tu clave" });
+  $("v-ajustes").replaceChildren(h("h2", {}, "Ajustes"),
+    h("form", { class: "set", onsubmit: async e => {
+      e.preventDefault(); const k = inp.value.trim() || memKey; if (!k) return res.textContent = "Pega la clave primero.";
+      res.textContent = "Probando…";
+      try { const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", { headers: { "x-goog-api-key": k } });
+        if (r.ok) { setKey(k); inp.value = ""; res.textContent = "La clave funciona y quedó guardada. Ya puedes ir a Clase."; }
+        else res.textContent = r.status === 429 ? "Google dice que hay demasiadas solicitudes. Espera un minuto." : "Google no aceptó esta clave. Cópiala completa de nuevo.";
+      } catch { res.textContent = "No hubo conexión con Google. Revisa tu internet."; }
+    } }, h("label", { for: "clave" }, "Clave de Google Gemini"),
+      h("ol", {}, h("li", {}, "Entra a ", h("a", { href: "https://aistudio.google.com/apikey", target: "_blank", rel: "noopener" }, "Google AI Studio"), " con tu cuenta de Google."), h("li", {}, "Crea una clave de API. No hace falta tarjeta."), h("li", {}, "Pégala aquí.")),
+      inp, h("div", { class: "row" }, h("button", { class: "btn" }, "Guardar y probar"), memKey && h("button", { type: "button", class: "link", onclick: () => { setKey(""); verAjustes(); } }, "Borrar clave")), res,
+      h("p", {}, "Se guarda solo en este navegador. No la escribas dentro del código ni la subas a GitHub. En el plan gratis, Google puede usar lo que hables para mejorar sus productos.")),
+    bloque("nombre", "Tu nombre", h("input", { class: "field", id: "nombre", value: c.nombre, maxlength: 40, onchange: e => { c.nombre = e.target.value.trim() || "Juan"; guardar(); } })),
+    bloque("nivel", "Tu nivel hoy", sel("nivel", "nivel", [["cero", "Empiezo de cero"], ["basico", "Sé lo básico"], ["medio", "Me defiendo"]]), "Decide cuánto francés usa el profesor. Sube solo con las semanas."),
+    bloque("pausa", "Cuánto espera antes de contestar", sel("pausa", "pausa", [[700, "Poco, contesta rápido"], [1200, "Normal"], [2000, "Mucho, me deja pensar"]], true), "Si te corta mientras buscas una palabra, súbelo."),
+    bloque("vozprof", "Voz del profesor", sel("vozprof", "voz", [["Kore", "Kore, femenina"], ["Aoede", "Aoede, femenina suave"], ["Charon", "Charon, masculina"], ["Puck", "Puck, masculina alegre"]])),
+    h("div", { class: "set" }, h("label", { class: "check", for: "int" }, h("input", { type: "checkbox", id: "int", checked: c.interrumpir, onchange: e => { c.interrumpir = e.target.checked; guardar(); } }), "Puedo interrumpir al profesor mientras habla"), h("p", {}, "Con audífonos, déjalo activo. Si usas el altavoz y el profesor se interrumpe solo, desactívalo.")),
+    bloque("modelo", "Modelo de voz", sel("modelo", "modelo", [["auto", "Automático, cambia si se acaba el cupo"], ...MODELOS.map(m => [m, m])])),
+    h("div", { class: "set" }, h("h3", {}, "Copia de tu progreso"), h("p", {}, "Tu avance vive en este navegador. Pásalo a otro dispositivo con un archivo; la clave no se incluye."),
+      h("div", { class: "row" }, h("button", { class: "btn", onclick: () => { const u = URL.createObjectURL(new Blob([JSON.stringify(D)], { type: "application/json" })), a = h("a", { href: u, download: "cahier-progreso.json" }); a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); } }, "Exportar"),
+        h("button", { class: "btn", onclick: () => $("imp").click() }, "Importar"), h("input", { type: "file", id: "imp", accept: ".json,application/json", hidden: true, onchange: async e => { try { const x = JSON.parse(await e.target.files[0].text()); if (!x.cfg) throw 0; D = limpiar(x); guardar(); verAjustes(); $("impr").textContent = "Progreso importado."; } catch { $("impr").textContent = "Ese archivo no es una copia de esta app."; } } })), h("p", { id: "impr", role: "status" })),
+    h("p", { class: "lead" }, "Los cambios se aplican en la siguiente clase."));
+}
+
+$("empezar").onclick = empezar;
+$("terminar").onclick = () => terminar();
+$("mudo").onclick = () => { mudo = !mudo; if (mudo) mandar({ realtimeInput: { audioStreamEnd: true } }); controles(); pintarEstado(); };
+$("escribir").onsubmit = e => { e.preventDefault(); const t = $("texto").value.trim(); if (!t || !listo) return; callar(); cerrarTurno("prof"); agregar("yo", t); cerrarTurno("yo"); mandar({ realtimeInput: { text: t } }); $("texto").value = ""; };
+document.querySelector("nav").onclick = e => { const b = e.target.closest("button"); if (b) ver(b.dataset.v); };
+addEventListener("pagehide", guardar); addEventListener("resize", dibujarUna);
+ver("clase");
+</script>
+</body>
+</html>
